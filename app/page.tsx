@@ -444,16 +444,16 @@ export default function KanbanBoard() {
 
                       {/* Hiển thị tiêu đề bài viết nếu có */}
                       {card.title && (
-                        <h4 className="text-xs font-black text-slate-900 mb-1.5 uppercase tracking-wide truncate">
+                        <h4 className="text-xs font-black text-slate-900 mb-1.5 uppercase tracking-wide break-words line-clamp-2">
                           {card.title}
                         </h4>
                       )}
 
                       {/* Vùng nội dung lời nhắn */}
                       <div
-                        className={`leading-relaxed mb-3 p-2 rounded-lg bg-[#fdfaf6] border border-orange-100 text-slate-800 break-words whitespace-pre-line ${
+                        className={`leading-relaxed mb-3 p-2.5 rounded-lg bg-[#fdfaf6] border border-orange-100 text-slate-800 break-words whitespace-pre-line ${
                           card.type === "khen"
-                            ? `${dancingScript.className} text-xl sm:text-2xl text-[#1e3a8a] font-bold`
+                            ? `${dancingScript.className} text-base sm:text-lg text-[#1e3a8a] font-bold tracking-normal normal-case`
                             : "text-xs font-medium"
                         }`}
                       >
