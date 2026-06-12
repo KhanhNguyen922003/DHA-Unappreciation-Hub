@@ -75,7 +75,9 @@ export default function KanbanBoard() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Filter States
-  const [selectedTagFilter, setSelectedTagFilter] = useState<FeedbackTag | "All">("All");
+  const [selectedTagFilter, setSelectedTagFilter] = useState<
+    FeedbackTag | "All"
+  >("All");
 
   // Form State
   const [toUser, setToUser] = useState("");
@@ -94,7 +96,9 @@ export default function KanbanBoard() {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   // Local vote tracking states
-  const [localVotes, setLocalVotes] = useState<Record<string, "up" | "down">>({});
+  const [localVotes, setLocalVotes] = useState<Record<string, "up" | "down">>(
+    {},
+  );
 
   // Fix SSR: Tính toán số lượng rows cho textarea an toàn hơn khi render
   const [textareaRows, setTextareaRows] = useState(4);
@@ -232,12 +236,17 @@ export default function KanbanBoard() {
       const selectedEmp = EMPLOYEES.find((emp) => emp.id === toUser);
       if (!selectedEmp) return;
 
+      // FIX: Xử lý chuỗi để giữ nguyên ký tự xuống dòng chuẩn chỉnh
+      const formattedContent = content
+        .trim() // Xóa khoảng trắng thừa ở đầu/cuối chuỗi
+        .replace(/\r?\n/g, "\n"); // Đồng bộ hóa mọi ký tự xuống dòng về dạng \n
+
       await addDoc(collection(db, "dha_cards"), {
         to_user_id: selectedEmp.id,
         to_user_name: selectedEmp.name,
         to_user_dept: "DHA Member",
         title: title.trim(),
-        content: content.trim(),
+        content: formattedContent, // Gửi chuỗi đã được format lên Firebase
         type: cardType,
         tag: selectedTag,
         votes: 0,
@@ -318,11 +327,11 @@ export default function KanbanBoard() {
       <header className="bg-white border-b-4 border-slate-900 px-4 sm:px-6 md:px-8 py-4 flex flex-col lg:flex-row gap-4 justify-between items-center z-10 shrink-0">
         <div className="flex items-center gap-3 w-full lg:w-auto">
           <div className="w-10 h-10 bg-[#0052cc] border-2 border-slate-900 rounded-full flex items-center justify-center text-white font-black text-sm shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] shrink-0">
-            DHA
+            dh
           </div>
           <div>
             <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 flex items-center gap-2">
-              DHA Incognito Cards
+              DHA “Un”appreciation Hub
             </h1>
             <p className="text-[11px] sm:text-xs text-slate-600 font-medium evaluation-text">
               Bảng đóng góp ý kiến mang tính xây dựng ẩn danh tuyệt đối
@@ -335,7 +344,7 @@ export default function KanbanBoard() {
           <div className="flex items-center gap-1.5 text-xs font-bold text-slate-500 mr-1">
             <Filter className="w-3.5 h-3.5" /> FILTER:
           </div>
-          
+
           {/* Nhóm button tags cuộn ngang nhẹ trên mobile nếu quá dài */}
           <div className="flex items-center gap-2 flex-wrap max-w-full">
             <button
@@ -442,7 +451,7 @@ export default function KanbanBoard() {
 
                       {/* Vùng nội dung lời nhắn */}
                       <div
-                        className={`leading-relaxed mb-3 p-2 rounded-lg bg-[#fdfaf6] border border-orange-100 text-slate-800 break-words ${
+                        className={`leading-relaxed mb-3 p-2 rounded-lg bg-[#fdfaf6] border border-orange-100 text-slate-800 break-words whitespace-pre-line ${
                           card.type === "khen"
                             ? `${dancingScript.className} text-xl sm:text-2xl text-[#1e3a8a] font-bold`
                             : "text-xs font-medium"
@@ -529,7 +538,10 @@ export default function KanbanBoard() {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 flex-1 overflow-y-auto">
+            <form
+              onSubmit={handleSubmit}
+              className="p-4 sm:p-6 space-y-4 flex-1 overflow-y-auto"
+            >
               {/* Row Chọn Người Gửi & Người Nhận */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-white p-3.5 rounded-xl border-2 border-slate-900 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
                 {/* From Component */}
@@ -635,7 +647,9 @@ export default function KanbanBoard() {
                   <select
                     required
                     value={selectedTag}
-                    onChange={(e) => setSelectedTag(e.target.value as FeedbackTag)}
+                    onChange={(e) =>
+                      setSelectedTag(e.target.value as FeedbackTag)
+                    }
                     className="w-full border-2 border-slate-900 rounded-lg p-2 text-xs font-bold bg-white focus:outline-none"
                   >
                     {AVAILABLE_TAGS.map((tag) => (
@@ -680,7 +694,8 @@ export default function KanbanBoard() {
               {/* Action Buttons */}
               <div className="flex flex-col sm:flex-row gap-3 justify-between items-center pt-2 border-t border-slate-200/60">
                 <span className="text-[10px] text-slate-400 font-medium italic text-center sm:text-left order-2 sm:order-1">
-                  * Hệ thống tự động bóc tách thông tin danh tính an toàn tuyệt đối.
+                  * Hệ thống tự động bóc tách thông tin danh tính an toàn tuyệt
+                  đối.
                 </span>
                 <div className="flex gap-2 w-full sm:w-auto justify-end order-1 sm:order-2">
                   <button
